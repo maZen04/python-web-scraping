@@ -1,8 +1,8 @@
 # Python Web Scraping
 
-A collection of practical web scraping projects built with **Python**, **Requests**, **BeautifulSoup**, and **CSV**.
+A collection of practical web scraping projects built with **Python** and **Selenium**.
 
-This repository contains multiple scraping projects focused on extracting, processing, and storing structured data from different websites.
+This repository contains multiple scraping projects focused on extracting, processing, and storing structured data from different websites using browser automation.
 
 ## 🚀 Projects
 
@@ -12,26 +12,26 @@ Scrapes football match data from YallaKora.
 
 **Extracted data:**
 
-* Championship name
-* First team
-* Second team
-* Match result
-* Match time
+- Championship name
+- First team
+- Second team
+- Match result
+- Match time
 
 **Features:**
 
-* Scrapes matches for a specific date
-* Handles multiple championships
-* Extracts structured match information
-* Saves the results to a CSV file
-* Supports Arabic data using UTF-8 encoding
+- Scrapes matches for a specific date
+- Handles multiple championships
+- Extracts structured match information
+- Saves the results to a CSV file
+- Supports Arabic data using UTF-8 encoding
 
 **Technologies:**
 
-* Python
-* Requests
-* BeautifulSoup
-* CSV
+- Python
+- Selenium
+- Chrome WebDriver
+- CSV
 
 ---
 
@@ -41,22 +41,23 @@ Scrapes visa information from VisaIndex based on the selected country.
 
 **Extracted data:**
 
-* Visa Free Access countries
-* Visa On Arrival countries
-* ETA countries
+- Visa Free Access countries
+- Visa On Arrival countries
+- ETA countries
 
 **Features:**
 
-* Retrieves available countries
-* Searches for a specific country
-* Extracts visa-related information
-* Displays scraped data in a structured format
+- Retrieves available countries
+- Searches for a specific country
+- Extracts visa-related information
+- Displays scraped data in the terminal
+- Uses Selenium to interact with web pages and retrieve content
 
 **Technologies:**
 
-* Python
-* Requests
-* BeautifulSoup
+- Python
+- Selenium
+- Chrome WebDriver
 
 ---
 
@@ -68,39 +69,44 @@ The scraper collects book information across multiple pages.
 
 **Extracted data:**
 
-* Book title
-* Price
-* Availability
-* Rating
+- Book title
+- Price
+- Availability
+- Rating
 
 **Features:**
 
-* Scrapes multiple pages
-* Handles pagination
-* Collects structured book data
-* Scrapes 50 pages
-* Saves the collected data to a CSV file
+- Scrapes multiple pages
+- Handles pagination
+- Collects structured book data
+- Scrapes 50 pages
+- Saves the collected data to a CSV file
 
 **Technologies:**
 
-* Python
-* Requests
-* BeautifulSoup
-* CSV
+- Python
+- Selenium
+- Chrome WebDriver
+- CSV
+
+---
 
 ## 🛠️ Technologies & Concepts
 
-* Python
-* Requests
-* BeautifulSoup
-* HTML Parsing
-* Web Scraping
-* Pagination
-* Data Extraction
-* Data Cleaning
-* CSV File Handling
-* HTTP Requests
-* Basic Error Handling
+- Python
+- Selenium WebDriver
+- Chrome WebDriver
+- Browser Automation
+- Web Scraping
+- HTML Element Selection
+- CSS Selectors
+- Explicit Waits
+- Dynamic Content Extraction
+- Pagination
+- Data Extraction
+- Data Cleaning
+- CSV File Handling
+- Basic Error Handling
 
 ## 📂 Repository Structure
 
@@ -142,6 +148,8 @@ pip install -r requirements.txt
 
 The required Python libraries are listed in `requirements.txt`.
 
+Make sure Google Chrome is installed. Selenium Manager can automatically manage the required ChromeDriver in supported environments.
+
 ## ▶️ Running the Projects
 
 Navigate to the desired project folder and run its Python script.
@@ -168,26 +176,28 @@ python yallakora_scraper.py
 
 Depending on the project, scraped data can be:
 
-* Displayed directly in the terminal
-* Saved as CSV files
-* Processed into structured Python data
+- Displayed directly in the terminal
+- Saved as CSV files
+- Displayed through a Tkinter graphical interface
+- Processed into structured Python data
 
 ## 🎯 Purpose
 
 The purpose of this repository is to practice and demonstrate practical **Python Web Scraping** skills, including:
 
-1. Sending HTTP requests
-2. Parsing HTML pages
-3. Finding and extracting HTML elements
-4. Cleaning extracted data
-5. Handling multiple pages
-6. Structuring scraped information
-7. Exporting data to CSV
+1. Automating web browsers using Selenium
+2. Navigating web pages
+3. Locating and interacting with HTML elements
+4. Extracting data from web pages
+5. Handling dynamically loaded content
+6. Using explicit waits
+7. Handling multiple pages and pagination
+8. Cleaning and structuring extracted data
+9. Exporting data to CSV
 
 ## 📦 Requirements
 
 The project dependencies are listed in [`requirements.txt`](requirements.txt).
-
 
 ## 👨‍💻 Author
 
