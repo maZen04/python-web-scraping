@@ -1,5 +1,9 @@
-import requests
-from bs4 import BeautifulSoup
+
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.common.exceptions import TimeoutException
 import csv
 import os
 
@@ -7,35 +11,32 @@ import os
 BASE_URL = "https://www.yallakora.com/matches-center"
 
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) "
-        "Chrome/154.0.0.0 Safari/537.36"
-    ),
-    "Accept-Language": "en-US,en;q=0.9,ar;q=0.8"
-}
-
-
-def get_page(date):
+def get_page(driver, date):
 
     url = f"{BASE_URL}?date={date}#days"
 
-    response = requests.get(
-        url,
-        headers=HEADERS,
-        timeout=20
-    )
+    driver.get(url)
 
-    print("Status:", response.status_code)
-    print("URL:", response.url)
-    print("Content-Type:", response.headers.get("Content-Type"))
-    print("Length:", len(response.text))
+    print("URL:", driver.current_url)
+    print("Title:", driver.title)
 
-    return response
+    try:
+        WebDriverWait(driver, 20).until(
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, "div.matchCard")
+            )
+        )
+
+        print("Page loaded successfully.")
+
+    except TimeoutException:
+
+        print("Timeout: Championship elements not found.")
+
+    return driver
 
 
-def find_championships(soup):
+def find_championships(driver):
 
     selectors = [
         "div.matchCard",
@@ -45,7 +46,10 @@ def find_championships(soup):
 
     for selector in selectors:
 
-        championships = soup.select(selector)
+        championships = driver.find_elements(
+            By.CSS_SELECTOR,
+            selector
+        )
 
         if championships:
             print("Selector used:", selector)
@@ -56,49 +60,57 @@ def find_championships(soup):
 
 def get_championship_title(championship):
 
-    title = championship.find("h2")
+    titles = championship.find_elements(
+        By.TAG_NAME,
+        "h2"
+    )
 
-    if title:
-        return title.get_text(" ", strip=True)
+    if titles:
+        return titles[0].text.strip()
 
     return "Unknown Championship"
 
 
 def get_matches(championship):
 
-    matches = championship.select("div.item")
+    matches = championship.find_elements(
+        By.CSS_SELECTOR,
+        "div.item"
+    )
 
     if not matches:
-        matches = championship.select(".item")
+        matches = championship.find_elements(
+            By.CSS_SELECTOR,
+            ".item"
+        )
 
     return matches
 
 
 def get_team_name(match, class_name):
 
-    team = match.select_one(f".{class_name}")
+    teams = match.find_elements(
+        By.CSS_SELECTOR,
+        f".{class_name}"
+    )
 
-    if team:
-        return team.get_text(" ", strip=True)
+    if teams:
+        return teams[0].text.strip()
 
     return "Unknown"
 
 
 def get_score(match):
 
-    score_elements = match.select(
+    score_elements = match.find_elements(
+        By.CSS_SELECTOR,
         ".MResult .score"
     )
 
     if len(score_elements) >= 2:
 
-        team_a_score = score_elements[0].get_text(
-            strip=True
-        )
-
-        team_b_score = score_elements[1].get_text(
-            strip=True
-        )
+        team_a_score = score_elements[0].text.strip()
+        team_b_score = score_elements[1].text.strip()
 
         return f"{team_a_score} - {team_b_score}"
 
@@ -107,14 +119,13 @@ def get_score(match):
 
 def get_match_time(match):
 
-    time_element = match.select_one(".time")
+    time_elements = match.find_elements(
+        By.CSS_SELECTOR,
+        ".time"
+    )
 
-    if time_element:
-
-        return time_element.get_text(
-            " ",
-            strip=True
-        )
+    if time_elements:
+        return time_elements[0].text.strip()
 
     return "Unknown"
 
@@ -129,19 +140,11 @@ def extract_match_data(championships):
             championship
         )
 
-        print(
-            "\nChampionship:",
-            championship_title
-        )
+        print("\nChampionship:", championship_title)
 
-        all_matches = get_matches(
-            championship
-        )
+        all_matches = get_matches(championship)
 
-        print(
-            "Matches found:",
-            len(all_matches)
-        )
+        print("Matches found:", len(all_matches))
 
         for match in all_matches:
 
@@ -157,9 +160,7 @@ def extract_match_data(championships):
 
             score = get_score(match)
 
-            match_time = get_match_time(
-                match
-            )
+            match_time = get_match_time(match)
 
             print()
             print("Championship:", championship_title)
@@ -188,12 +189,10 @@ def save_to_csv(matches_details, date):
 
         return
 
-    # Get the folder where this Python file is located
     folder = os.path.dirname(
         os.path.abspath(__file__)
     )
 
-    # Convert date from MM/DD/YYYY to MM-DD-YYYY
     safe_date = date.replace("/", "-")
 
     filename = os.path.join(
@@ -221,13 +220,9 @@ def save_to_csv(matches_details, date):
 
         writer.writeheader()
 
-        writer.writerows(
-            matches_details
-        )
+        writer.writerows(matches_details)
 
-    print(
-        f"\nSaved successfully to: {filename}"
-    )
+    print(f"\nSaved successfully to: {filename}")
 
 
 def main():
@@ -236,55 +231,41 @@ def main():
         "Please enter a date (MM/DD/YYYY): "
     ).strip()
 
-    response = get_page(date)
+    driver = webdriver.Chrome()
 
-    if response.status_code != 200:
+    try:
 
-        print("\nRequest failed.")
+        driver = get_page(driver, date)
 
-        print("\nResponse:")
-        print(response.text[:1000])
-
-        return
-
-    soup = BeautifulSoup(
-        response.text,
-        "lxml"
-    )
-
-    championships = find_championships(
-        soup
-    )
-
-    print(
-        "\nChampionships found:",
-        len(championships)
-    )
-
-    if not championships:
+        championships = find_championships(driver)
 
         print(
-            "\nNo championship elements found."
+            "\nChampionships found:",
+            len(championships)
         )
 
-        print(
-            "\nFirst 2000 characters:"
+        if not championships:
+
+            print("\nNo championship elements found.")
+
+            print("\nFirst 2000 characters:")
+
+            print(driver.page_source[:2000])
+
+            return
+
+        matches_details = extract_match_data(
+            championships
         )
 
-        print(
-            response.text[:2000]
+        save_to_csv(
+            matches_details,
+            date
         )
 
-        return
+    finally:
 
-    matches_details = extract_match_data(
-        championships
-    )
-
-    save_to_csv(
-        matches_details,
-        date
-    )
+        driver.quit()
 
 
 if __name__ == "__main__":
